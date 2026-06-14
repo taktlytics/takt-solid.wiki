@@ -134,6 +134,54 @@ Privacy attributes (`respect-dnt`, `exclude-localhost`, `spa`) are on by default
 
 All privacy behavior lives in [`@vskstudio/takt-core`](https://www.npmjs.com/package/@vskstudio/takt-core): Do Not Track support, localhost exclusion, opt-in/opt-out consent, and a frozen wire payload. This wrapper never alters any of it.
 
+## Widgets
+
+Thin wrappers over the server-rendered badge SVG and embed page. `<TaktBadge>` renders an `<img>`, `<TaktEmbed>` an `<iframe>`; both accept native passthrough props.
+
+```tsx
+import { TaktBadge, TaktEmbed } from '@vskstudio/takt-solid'
+
+;<TaktBadge domain="example.com" variant="d" glyph="dash" />
+;<TaktEmbed domain="example.com" theme="dark" />
+```
+
+**`<TaktBadge>` props**
+
+| Prop      | Type                                       | Default  | Description                              |
+| --------- | ------------------------------------------ | -------- | ---------------------------------------- |
+| `domain`  | `string`                                   | —        | Site identifier whose badge to render.   |
+| `variant` | `'a' \| 'b' \| 'd'`                        | core     | Badge variant.                           |
+| `glyph`   | `'unplug' \| 'dash' \| 'off' \| 'eyeoff'`  | core     | Badge glyph.                             |
+| `lang`    | `'fr' \| 'en'`                             | core     | Badge language.                          |
+| `host`    | `string`                                   | —        | Override the public host serving the SVG.|
+
+The badge `alt` defaults to `"takt"` but can be overridden via passthrough. It also sets `loading="lazy"` and `decoding="async"`.
+
+**`<TaktEmbed>` props**
+
+| Prop     | Type                          | Default | Description                               |
+| -------- | ----------------------------- | ------- | ----------------------------------------- |
+| `domain` | `string`                      | —       | Site identifier whose embed to render.    |
+| `theme`  | `'light' \| 'dark' \| 'auto'` | core    | Embed theme.                              |
+| `lang`   | `'fr' \| 'en'`                | core    | Embed language.                           |
+| `host`   | `string`                      | —       | Override the public host serving the page.|
+| `width`  | `number`                      | `404`   | Iframe width.                             |
+| `height` | `number`                      | `264`   | Iframe height.                            |
+| `title`  | `string`                      | `takt`  | Iframe title.                             |
+
+The embed `<iframe>` is hardened: it ships with `sandbox="allow-scripts allow-same-origin"` and a fixed `referrerpolicy="strict-origin-when-cross-origin"`, both wrapper-controlled and **not overridable** by a consumer. It also sets `loading="lazy"`.
+
+For both widgets, the optional `host` prop must be an absolute `http(s)` URL (validated by core, which reduces it to its origin — path and query are dropped); an empty `host` means same-origin. `src` is wrapper-controlled and cannot be overridden.
+
+For programmatic stats, `createStats` returns a typed public-API client:
+
+```ts
+import { createStats } from '@vskstudio/takt-solid'
+
+const stats = createStats({ domain: 'example.com' })
+const summary = await stats.summary({ period: '7d' })
+```
+
 ## License
 
 [MIT](./LICENSE)
