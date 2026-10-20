@@ -12,12 +12,12 @@
 
 ---
 
-A thin, SSR-safe Solid layer over [`@vskstudio/takt-core`](https://www.npmjs.com/package/@vskstudio/takt-core). It never changes the wire payload or the privacy guarantees — it just makes Takt feel native in a Solid app.
+A thin, SSR-safe Solid layer over [`@vskstudio/takt-core`](https://www.npmjs.com/package/@vskstudio/takt-core). It never changes the wire payload or the privacy guarantees. It just makes Takt feel native in a Solid app.
 
-- **`<Takt>` component** — drop it once near the root; it boots analytics in `onMount` and provides the instance to the tree.
-- **`useTakt()`** — grab the live instance anywhere; returns a never-throwing no-op before mount or during SSR.
-- **`createTaktEvent()` & `<TaktEvent>`** — declarative click tracking.
-- **`<takt-analytics>` custom element** — framework-agnostic, Solid-free embed for non-Solid pages.
+- **`<Takt>` component**: drop it once near the root; it boots analytics in `onMount` and provides the instance to the tree.
+- **`useTakt()`**: grab the live instance anywhere; returns a never-throwing no-op before mount or during SSR.
+- **`createTaktEvent()` & `<TaktEvent>`**: declarative click tracking.
+- **`<takt-analytics>` custom element**: framework-agnostic, Solid-free embed for non-Solid pages.
 
 ## Install
 
@@ -27,7 +27,7 @@ pnpm add @vskstudio/takt-solid @vskstudio/takt-core
 
 `solid-js` (`^1.8`) and `@vskstudio/takt-core` are peer dependencies. Since 0.8.0 (route redaction), the core peer is `>=0.10.0`. Since 0.10.0, the core peer is `>=0.12.1`.
 
-## Quick start — provider + accessor
+## Quick start: provider + accessor
 
 Mount `<Takt>` once near your root. It fires an initial pageview, wires SPA navigation, and provides the instance to every descendant:
 
@@ -78,8 +78,8 @@ export function SignupButton() {
 | `spa`              | `boolean`             | `true`               | Track SPA navigations (pushState/replaceState + popstate).     |
 | `respectDnt`       | `boolean`             | `true`               | Suppress events when the browser's Do Not Track is enabled.    |
 | `excludeLocalhost` | `boolean`             | `true`               | Suppress events on localhost and private IP ranges.            |
-| `exclude`          | `string[]`            | —                    | Path prefixes never tracked, e.g. `['/app', '/account']` (segment-bounded, checked at send time). |
-| `scrubUrl`         | `(url: string) => string` | —                | Transform URLs before they are sent: page, referrer, and the `url` prop of outbound-link and file-download events. Component prop only. |
+| `exclude`          | `string[]`            | -                    | Path prefixes never tracked, e.g. `['/app', '/account']` (segment-bounded, checked at send time). |
+| `scrubUrl`         | `(url: string) => string` | -                | Transform URLs before they are sent: page, referrer, and the `url` prop of outbound-link and file-download events. Component prop only. |
 | `debug`            | `boolean`             | `false`              | Log each payload to the console before sending.                |
 | `redactRoutes`     | `string[]`            | none                 | Route patterns sent as the pattern instead of the real path, e.g. `['/verify/:token']`. See [Route redaction](#route-redaction). |
 | `routeTemplates`   | `boolean`             | `false`              | Send every page as its route template (`/blog/:slug`). Needs `routeTemplate`. |
@@ -179,7 +179,7 @@ Privacy attributes (`respect-dnt`, `exclude-localhost`, `spa`) are on by default
 
 ## SSR
 
-`<Takt>` boots inside `onMount` and is guarded by Solid's `isServer`, so nothing touches `window`/`document` on the server. `useTakt()` returns the no-op during the server pass. Importing `@vskstudio/takt-solid/element` on the server is a no-op — registration is guarded behind a `customElements` check.
+`<Takt>` boots inside `onMount` and is guarded by Solid's `isServer`, so nothing touches `window`/`document` on the server. `useTakt()` returns the no-op during the server pass. Importing `@vskstudio/takt-solid/element` on the server is a no-op. Registration is guarded behind a `customElements` check.
 
 ## Privacy
 
@@ -218,11 +218,11 @@ import { TaktBadge, TaktEmbed } from '@vskstudio/takt-solid'
 
 | Prop      | Type                                       | Default  | Description                              |
 | --------- | ------------------------------------------ | -------- | ---------------------------------------- |
-| `domain`  | `string`                                   | —        | Site identifier whose badge to render.   |
+| `domain`  | `string`                                   | -        | Site identifier whose badge to render.   |
 | `variant` | `'a' \| 'b' \| 'd'`                        | core     | Badge variant.                           |
 | `glyph`   | `'unplug' \| 'dash' \| 'off' \| 'eyeoff'`  | core     | Badge glyph.                             |
 | `lang`    | `'fr' \| 'en'`                             | core     | Badge language.                          |
-| `host`    | `string`                                   | —        | Override the public host serving the SVG.|
+| `host`    | `string`                                   | -        | Override the public host serving the SVG.|
 
 The badge `alt` defaults to `"takt"` but can be overridden via passthrough. It also sets `loading="lazy"` and `decoding="async"`.
 
@@ -230,17 +230,17 @@ The badge `alt` defaults to `"takt"` but can be overridden via passthrough. It a
 
 | Prop     | Type                          | Default | Description                               |
 | -------- | ----------------------------- | ------- | ----------------------------------------- |
-| `domain` | `string`                      | —       | Site identifier whose embed to render.    |
+| `domain` | `string`                      | -       | Site identifier whose embed to render.    |
 | `theme`  | `'light' \| 'dark' \| 'auto'` | core    | Embed theme.                              |
 | `lang`   | `'fr' \| 'en'`                | core    | Embed language.                           |
-| `host`   | `string`                      | —       | Override the public host serving the page.|
+| `host`   | `string`                      | -       | Override the public host serving the page.|
 | `width`  | `number`                      | `404`   | Iframe width.                             |
 | `height` | `number`                      | `264`   | Iframe height.                            |
 | `title`  | `string`                      | `takt`  | Iframe title.                             |
 
 The embed `<iframe>` is hardened: it ships with `sandbox="allow-scripts allow-same-origin"` and a fixed `referrerpolicy="strict-origin-when-cross-origin"`, both wrapper-controlled and **not overridable** by a consumer. It also sets `loading="lazy"`.
 
-For both widgets, the optional `host` prop must be an absolute `http(s)` URL (validated by core, which reduces it to its origin — path and query are dropped); an empty `host` means same-origin. `src` is wrapper-controlled and cannot be overridden.
+For both widgets, the optional `host` prop must be an absolute `http(s)` URL (validated by core, which reduces it to its origin: path and query are dropped); an empty `host` means same-origin. `src` is wrapper-controlled and cannot be overridden.
 
 For programmatic stats, `createStats` returns a typed public-API client:
 
