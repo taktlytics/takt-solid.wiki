@@ -25,7 +25,7 @@ A thin, SSR-safe Solid layer over [`@vskstudio/takt-core`](https://www.npmjs.com
 pnpm add @vskstudio/takt-solid @vskstudio/takt-core
 ```
 
-`solid-js` (`^1.8`) and `@vskstudio/takt-core` are peer dependencies. Since 0.8.0 (route redaction), the core peer is `>=0.10.0`. Since 0.10.0, the core peer is `>=0.12.1`.
+`solid-js` (`^1.8`) and `@vskstudio/takt-core` are peer dependencies. Since 0.8.0 (route redaction), the core peer is `>=0.10.0`. Since 0.10.1, the core peer is `>=0.12.2`.
 
 ## Quick start: provider + accessor
 
