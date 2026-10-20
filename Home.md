@@ -25,7 +25,7 @@ A thin, SSR-safe Solid layer over [`@vskstudio/takt-core`](https://www.npmjs.com
 pnpm add @vskstudio/takt-solid @vskstudio/takt-core
 ```
 
-`solid-js` (`^1.8`) and `@vskstudio/takt-core` are peer dependencies. Since 0.8.0 (route redaction), the core peer is `>=0.10.0`.
+`solid-js` (`^1.8`) and `@vskstudio/takt-core` are peer dependencies. Since 0.8.0 (route redaction), the core peer is `>=0.10.0`. Since 0.10.0, the core peer is `>=0.12.1`.
 
 ## Quick start — provider + accessor
 
@@ -84,6 +84,8 @@ export function SignupButton() {
 | `redactRoutes`     | `string[]`            | none                 | Route patterns sent as the pattern instead of the real path, e.g. `['/verify/:token']`. See [Route redaction](#route-redaction). |
 | `routeTemplates`   | `boolean`             | `false`              | Send every page as its route template (`/blog/:slug`). Needs `routeTemplate`. |
 | `routeTemplate`    | `() => string \| null \| undefined` | none | Returns the current route template. Use `solidRouterTemplate(useCurrentMatches())` with `@solidjs/router`. |
+| `redactUndecodablePaths` | `boolean` | `true` | Send an undecodable path as `/[redacted]`. `false` decodes it leniently. Since 0.10.0. |
+| `track404` | `boolean` | `false` | Report 404 pages. |
 
 > Config props are read once when `<Takt>` mounts. Changing them afterwards has no effect, so remount the component to reconfigure. `routeTemplate` is the exception: it is read on every pageview.
 
@@ -125,6 +127,8 @@ export function App() {
 ```
 
 `solidRouterTemplate` only needs an accessor returning `{ route: { pattern } }[]`, so the package does not depend on `@solidjs/router`. When no route matches, `redactRoutes` still applies and the real path is sent otherwise. On a public site this mode merges every article into one row, so prefer `redactRoutes` there. The CDN snippet does not support these options. Details and pattern syntax: [core wiki, Privacy](https://github.com/taktlytics/takt-core/wiki/Privacy#route-redaction).
+
+Since 0.10.0 (with `@vskstudio/takt-core` 0.12.1), a path that cannot be decoded, such as one with a malformed percent escape, is sent as `/[redacted]` by default, since the raw value may hide a secret. Pass `redactUndecodablePaths={false}` to decode it leniently instead.
 
 ## Declarative click tracking
 
@@ -171,7 +175,7 @@ import '@vskstudio/takt-solid/element'
 
 Privacy attributes (`respect-dnt`, `exclude-localhost`, `spa`) are on by default and only disabled by an explicit `"false"`/`"0"`. Presence flags (`outbound`, `files`) activate when the attribute is present.
 
-`redact-routes` takes comma-separated route patterns sent as the pattern, e.g. `redact-routes="/verify/:token, /reset/:code"`. `scrubUrl` is a function prop and has no attribute equivalent. `routeTemplates` has none either, since the element has no router.
+`redact-routes` takes comma-separated route patterns sent as the pattern, e.g. `redact-routes="/verify/:token, /reset/:code"`. `scrubUrl` is a function prop and has no attribute equivalent. `routeTemplates` has none either, since the element has no router. `track-404` enables 404 reporting, `file-extensions` (comma-separated) restricts `files` downloads, and `redact-undecodable-paths="false"` decodes undecodable paths leniently.
 
 ## SSR
 
